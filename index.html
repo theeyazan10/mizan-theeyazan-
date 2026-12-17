@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مِيزان ذي يزن </title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #1e40af;
+            --gold: #b45309;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #047857;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 16px;
+            max-width: 650px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 24px 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.15);
+        }
+
+        .header h1 {
+            font-size: 22px;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+            background: #e2e8f0;
+            padding: 5px;
+            border-radius: 12px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 6px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--card);
+            color: var(--primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        }
+
+        .card h2 {
+            font-size: 17px;
+            color: var(--primary);
+            margin-bottom: 14px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text);
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: #f8fafc;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: #fff;
+        }
+
+        .btn {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        .btn-secondary {
+            background: var(--success);
+            margin-top: 10px;
+        }
+
+        .result-box {
+            background: #f1f5f9;
+            border-right: 4px solid var(--accent);
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 14px;
+            display: none;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .result-row strong {
+            color: var(--primary);
+        }
+
+        .quote-preview {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 14px;
+            white-space: pre-line;
+            font-size: 13px;
+            display: none;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 28px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .footer strong {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>المستشار الذكي للأعمال والمشاريع</h1>
+        <p>أدوات تحليل البيانات والتسعير الدقيق لأصحاب المشاريع والتجار</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('pricing', this)">حاسبة التسعير</button>
+        <button class="tab-btn" onclick="switchTab('breakeven', this)">نقطة التعادل</button>
+        <button class="tab-btn" onclick="switchTab('quote', this)">عرض سعر رسمي</button>
+    </div>
+
+    <!-- القسم 1: حاسبة التسعير وهامش الربح -->
+    <div id="pricing" class="section active">
+        <div class="card">
+            <h2>حاسبة التسعير العادل وهامش الربح</h2>
+            <div class="form-group">
+                <label>تكلفة شراء أو إنتاج الوحدة الواحدة:</label>
+                <input type="number" id="unitCost" placeholder="مثال: 1500">
+            </div>
+            <div class="form-group">
+                <label>مصاريف إضافية للوحدة (نقل، تغليف، تشغيل):</label>
+                <input type="number" id="extraCost" value="0" placeholder="مثال: 200">
+            </div>
+            <div class="form-group">
+                <label>نسبة الربح المستهدفة (%):</label>
+                <input type="number" id="profitMargin" value="25" placeholder="مثال: 25">
+            </div>
+            <button class="btn" onclick="calculatePricing()">احسب السعر المقترح</button>
+
+            <div class="result-box" id="pricingResult">
+                <div class="result-row">
+                    <span>التكلفة الإجمالية للوحدة:</span>
+                    <strong id="resTotalCost">0</strong>
+                </div>
+                <div class="result-row">
+                    <span>صافي الربح في القطعة:</span>
+                    <strong id="resNetProfit" style="color: var(--success);">0</strong>
+                </div>
+                <div class="result-row" style="border-top: 1px solid #cbd5e1; padding-top: 6px; margin-top: 6px;">
+                    <span>سعر البيع المقترح للعميل:</span>
+                    <strong id="resFinalPrice" style="font-size: 16px; color: var(--accent);">0</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- القسم 2: تحليل نقطة التعادل -->
+    <div id="breakeven" class="section">
+        <div class="card">
+            <h2>محلل نقطة التعادل (متى يبدأ الربح؟)</h2>
+            <div class="form-group">
+                <label>إجمالي رأس المال أو التكاليف الثابتة الشهرية (إيجار، رواتب، تأسيس):</label>
+                <input type="number" id="fixedCosts" placeholder="مثال: 100000">
+            </div>
+            <div class="form-group">
+                <label>سعر بيع القطعة الواحدة:</label>
+                <input type="number" id="sellPrice" placeholder="مثال: 2500">
+            </div>
+            <div class="form-group">
+                <label>تكلفة القطعة الواحدة (الجملة):</label>
+                <input type="number" id="varCost" placeholder="مثال: 1500">
+            </div>
+            <button class="btn" onclick="calculateBreakEven()">تحليل الجدوى</button>
+
+            <div class="result-box" id="beResult">
+                <div class="result-row">
+                    <span>ربح القطعة الواحدة:</span>
+                    <strong id="beUnitProfit">0</strong>
+                </div>
+                <div class="result-row">
+                    <span>الكمية المطلوب بيعها لتغطية رأس المال:</span>
+                    <strong id="beUnits" style="color: var(--gold);">0 قطعة</strong>
+                </div>
+                <p id="beAdvice" style="font-size: 12px; color: var(--muted); margin-top: 8px;"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- القسم 3: مولد عروض الأسعار -->
+    <div id="quote" class="section">
+        <div class="card">
+            <h2>مُنشئ عروض الأسعار السريع</h2>
+            <div class="form-group">
+                <label>اسم مؤسستك أو محلك:</label>
+                <input type="text" id="shopName" placeholder="مثال: مؤسسة الأمل للتجارة">
+            </div>
+            <div class="form-group">
+                <label>اسم العميل أو الجهة الموجه لها العرض:</label>
+                <input type="text" id="clientName" placeholder="مثال: الأستاذ محمد أحمد">
+            </div>
+            <div class="form-group">
+                <label>تفاصيل الأصناف والأسعار:</label>
+                <textarea id="quoteItems" rows="3" placeholder="مثال:&#10;- 5 كراتين ورق طباعة × 4000 = 20,000&#10;- 2 حبر طابعة أصلي × 8000 = 16,000"></textarea>
+            </div>
+            <div class="form-group">
+                <label>المبلغ الإجمالي النهائي:</label>
+                <input type="text" id="quoteTotal" placeholder="مثال: 36,000">
+            </div>
+            <button class="btn" onclick="generateQuote()">تجهيز عرض السعر</button>
+
+            <div class="quote-preview" id="quoteOutput"></div>
+            <button class="btn btn-secondary" id="copyQuoteBtn" style="display:none;" onclick="copyQuote()">نسخ العرض لإرساله عبر واتساب</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>تطوير وتصميم: <strong>ذي يزن التاج  (Theeyazan)</strong></p>
+        <p>هندسة الذكاء الاصطناعي وعلم البيانات</p>
+    </div>
+
+    <script>
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function calculatePricing() {
+            const cost = parseFloat(document.getElementById('unitCost').value) || 0;
+            const extra = parseFloat(document.getElementById('extraCost').value) || 0;
+            const margin = parseFloat(document.getElementById('profitMargin').value) || 0;
+
+            if (cost <= 0) {
+                alert('يرجى إدخال تكلفة الوحدة بشكل صحيح');
+                return;
+            }
+
+            const totalCost = cost + extra;
+            const profit = totalCost * (margin / 100);
+            const finalPrice = totalCost + profit;
+
+            document.getElementById('resTotalCost').innerText = totalCost.toLocaleString();
+            document.getElementById('resNetProfit').innerText = profit.toLocaleString();
+            document.getElementById('resFinalPrice').innerText = finalPrice.toLocaleString();
+            document.getElementById('pricingResult').style.display = 'block';
+        }
+
+        function calculateBreakEven() {
+            const fixed = parseFloat(document.getElementById('fixedCosts').value) || 0;
+            const sell = parseFloat(document.getElementById('sellPrice').value) || 0;
+            const variable = parseFloat(document.getElementById('varCost').value) || 0;
+
+            if (sell <= variable) {
+                alert('سعر البيع يجب أن يكون أعلى من تكلفة القطعة!');
+                return;
+            }
+
+            const unitProfit = sell - variable;
+            const breakEvenUnits = Math.ceil(fixed / unitProfit);
+
+            document.getElementById('beUnitProfit').innerText = unitProfit.toLocaleString();
+            document.getElementById('beUnits').innerText = breakEvenUnits.toLocaleString() + ' وحدة';
+            document.getElementById('beAdvice').innerText = `بمجرد بيع ${breakEvenUnits} وحدة، تكون قد غطيت كافة تكاليفك الثابتة، وأي قطعة تبيعها بعد ذلك هي ربح صافٍ لك.`;
+            document.getElementById('beResult').style.display = 'block';
+        }
+
+        function generateQuote() {
+            const shop = document.getElementById('shopName').value.trim() || 'مؤسستنا';
+            const client = document.getElementById('clientName').value.trim() || 'العميل الكريم';
+            const items = document.getElementById('quoteItems').value.trim();
+            const total = document.getElementById('quoteTotal').value.trim();
+            const date = new Date().toLocaleDateString('ar-EG');
+
+            if (!items || !total) {
+                alert('يرجى إدخال تفاصيل الأصناف والمبلغ الإجمالي');
+                return;
+            }
+
+            const text = `📄 *عرض سعر رسمي*\n` +
+                         `──────────────\n` +
+                         `🏢 *من:* ${shop}\n` +
+                         `👤 *إلى:* ${client}\n` +
+                         `📅 *التاريخ:* ${date}\n\n` +
+                         `📋 *التفاصيل:*\n${items}\n\n` +
+                         `💰 *الإجمالي النهائي:* ${total}\n` +
+                         `──────────────\n` +
+                         `نشكر لكم ثقتكم وتعاملكم معنا.`;
+
+            const output = document.getElementById('quoteOutput');
+            output.innerText = text;
+            output.style.display = 'block';
+            document.getElementById('copyQuoteBtn').style.display = 'block';
+        }
+
+        function copyQuote() {
+            const text = document.getElementById('quoteOutput').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('تم نسخ عرض السعر بنجاح! يمكنك لصقه في واتساب الآن.');
+            });
+        }
+    </script>
+</body>
+</html>
